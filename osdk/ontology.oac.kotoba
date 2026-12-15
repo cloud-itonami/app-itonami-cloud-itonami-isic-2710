@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2710
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.elecequipmfgplantops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2710")
+  (:iri-base "https://itonami.cloud/ns/elecequipmfg-plant-ops#")
+
+  (class :elecequipmfg-plant-ops/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:elecequipmfg-plant-ops/DomainGovernedArtifact])
+    (:primary-key :elecequipmfg-plant-ops/batchId)
+    (:required [:elecequipmfg-plant-ops/batchId :elecequipmfg-plant-ops/productType :elecequipmfg-plant-ops/dielectricTestVoltage :elecequipmfg-plant-ops/quantity :elecequipmfg-plant-ops/defectRate :elecequipmfg-plant-ops/loggedAt :elecequipmfg-plant-ops/lineStation :elecequipmfg-plant-ops/scheduleId :elecequipmfg-plant-ops/flagId])
+    (:invariant "dielectricTestVoltage must be > 0 and defectRate must be in [0.0, 1.0]")
+    (:meaning "Data-entry form for logging electrical equipment production batches"))
+
+  (class :elecequipmfg-plant-ops/EquipmentMaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:elecequipmfg-plant-ops/DomainGovernedArtifact])
+    (:primary-key :elecequipmfg-plant-ops/scheduleId)
+    (:required [:elecequipmfg-plant-ops/scheduleId :elecequipmfg-plant-ops/equipmentId :elecequipmfg-plant-ops/maintenanceType :elecequipmfg-plant-ops/scheduledDate :elecequipmfg-plant-ops/estimatedDurationMinutes :elecequipmfg-plant-ops/completed :elecequipmfg-plant-ops/operatorId])
+    (:invariant "scheduledDate must be in the future at creation time")
+    (:meaning "Scheduling form for winding/assembly/test-bench equipment maintenance"))
+
+  (class :elecequipmfg-plant-ops/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:elecequipmfg-plant-ops/DomainGovernedArtifact])
+    (:primary-key :elecequipmfg-plant-ops/flagId)
+    (:required [:elecequipmfg-plant-ops/flagId :elecequipmfg-plant-ops/severity :elecequipmfg-plant-ops/description :elecequipmfg-plant-ops/reportedAt :elecequipmfg-plant-ops/resolved :elecequipmfg-plant-ops/relatedBatchId])
+    (:invariant "severity must be one of [low, medium, high, critical] and description must be non-empty")
+    (:meaning "Flagging form for electrical safety concerns in plant operations"))
+
+  (class :elecequipmfg-plant-ops/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:elecequipmfg-plant-ops/DomainGovernedArtifact])
+    (:primary-key :elecequipmfg-plant-ops/shipmentId)
+    (:required [:elecequipmfg-plant-ops/shipmentId :elecequipmfg-plant-ops/destination :elecequipmfg-plant-ops/carrier :elecequipmfg-plant-ops/dispatchedAt :elecequipmfg-plant-ops/totalUnits :elecequipmfg-plant-ops/status :elecequipmfg-plant-ops/batchId])
+    (:invariant "totalUnits must be > 0 and status must be one of [pending, in-transit, delivered]")
+    (:meaning "Outbound shipment coordination form for finished electrical equipment"))
+
+  (class :elecequipmfg-plant-ops/PlantOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:elecequipmfg-plant-ops/DomainGovernedArtifact])
+    (:primary-key :elecequipmfg-plant-ops/operatorId)
+    (:required [:elecequipmfg-plant-ops/operatorId :elecequipmfg-plant-ops/displayName :elecequipmfg-plant-ops/certificationLevel :elecequipmfg-plant-ops/active :elecequipmfg-plant-ops/lastLoginAt :elecequipmfg-plant-ops/entryId])
+    (:invariant "immutable must always be true and payloadHash must match the canonical serialization of the action payload")
+    (:meaning "Append-only audit ledger entry form for governor and operator actions"))
+
+  (class :elecequipmfg-plant-ops/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:elecequipmfg-plant-ops/DomainGovernedArtifact])
+    (:primary-key :elecequipmfg-plant-ops/entryId)
+    (:required [:elecequipmfg-plant-ops/entryId :elecequipmfg-plant-ops/actionType :elecequipmfg-plant-ops/actorId :elecequipmfg-plant-ops/timestamp :elecequipmfg-plant-ops/payloadHash :elecequipmfg-plant-ops/immutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record capturing state transitions and decisions made by the plant operations governor."))
+
+  (relation :elecequipmfg-plant-ops/batchContainsUnits
+    (:from :elecequipmfg-plant-ops/ProductionBatch)
+    (:to :elecequipmfg-plant-ops/ShipmentOrder)
+    (:foreign-key :elecequipmfg-plant-ops/batchId))
+
+  (relation :elecequipmfg-plant-ops/scheduleForEquipment
+    (:from :elecequipmfg-plant-ops/EquipmentMaintenanceSchedule)
+    (:to :elecequipmfg-plant-ops/ProductionBatch)
+    (:foreign-key :elecequipmfg-plant-ops/scheduleId))
+
+  (relation :elecequipmfg-plant-ops/concernFlagsBatch
+    (:from :elecequipmfg-plant-ops/SafetyConcernFlag)
+    (:to :elecequipmfg-plant-ops/ProductionBatch)
+    (:foreign-key :elecequipmfg-plant-ops/flagId))
+
+  (relation :elecequipmfg-plant-ops/operatorManagesSchedule
+    (:from :elecequipmfg-plant-ops/PlantOperator)
+    (:to :elecequipmfg-plant-ops/EquipmentMaintenanceSchedule)
+    (:foreign-key :elecequipmfg-plant-ops/operatorId))
+
+  (relation :elecequipmfg-plant-ops/ledgerRecordsAction
+    (:from :elecequipmfg-plant-ops/AuditLedgerEntry)
+    (:to :elecequipmfg-plant-ops/PlantOperator)
+    (:foreign-key :elecequipmfg-plant-ops/entryId))
+
+  (action :elecequipmfg-plant-ops/log-production-batch
+    (:target :elecequipmfg-plant-ops/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new production batch with product-type, dielectric-test-voltage, quantity, and defect-rate data from a winding/assembly/testing line."))
+
+  (action :elecequipmfg-plant-ops/schedule-equipment-maintenance
+    (:target :elecequipmfg-plant-ops/EquipmentMaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a maintenance schedule entry for winding, assembly, or test-bench equipment."))
+
+  (action :elecequipmfg-plant-ops/flag-safety-concern
+    (:target :elecequipmfg-plant-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern flag with severity and description for electrical equipment production or plant operations."))
+
+  (action :elecequipmfg-plant-ops/dispatch-shipment-order
+    (:target :elecequipmfg-plant-ops/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Coordinate and dispatch an outbound shipment of finished electrical equipment units to a destination."))
+
+  (action :elecequipmfg-plant-ops/resolve-safety-concern
+    (:target :elecequipmfg-plant-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an existing safety concern flag as resolved after corrective action has been taken."))
+
+  (action :elecequipmfg-plant-ops/append-audit-entry
+    (:target :elecequipmfg-plant-ops/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append a new immutable entry to the append-only audit ledger recording a state transition or governor decision."))
+
+)
