@@ -8,35 +8,35 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace dispatchShipmentOrder {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    batchId: {
-      displayName: 'BatchId';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    carrier: {
-      displayName: 'Carrier';
+    classificationCode: {
+      displayName: 'ClassificationCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    destination: {
-      displayName: 'Destination';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    dispatchedAt: {
-      displayName: 'DispatchedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -59,23 +59,35 @@ export namespace dispatchShipmentOrder {
       nullable: false;
       type: 'string';
     };
-    shipmentId: {
-      displayName: 'ShipmentId';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    totalUnits: {
-      displayName: 'TotalUnits';
-      multiplicity: false;
-      nullable: true;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,18 +104,18 @@ export namespace dispatchShipmentOrder {
   };
 
   /**
-   * Coordinate and dispatch an outbound shipment of finished electrical equipment units to a destination.
+   * Deterministically register a ISIC-2710 concept node from the official codebook.
    */
   export interface Params {
-    readonly batchId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly carrier: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly destination: ActionParam.PrimitiveType<'string'>;
-
-    readonly dispatchedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,11 +123,15 @@ export namespace dispatchShipmentOrder {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly shipmentId: ActionParam.PrimitiveType<'string'>;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalUnits?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +141,71 @@ export namespace dispatchShipmentOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Coordinate and dispatch an outbound shipment of finished electrical equipment units to a destination.
+     * Deterministically register a ISIC-2710 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: dispatchShipmentOrder.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<dispatchShipmentOrder.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Coordinate and dispatch an outbound shipment of finished electrical equipment units to a destination.
+ * Deterministically register a ISIC-2710 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [batchId]
- * @param {ActionParam.PrimitiveType<"string">} carrier
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} destination
- * @param {ActionParam.PrimitiveType<"timestamp">} dispatchedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} shipmentId
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"integer">} [totalUnits]
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface dispatchShipmentOrder extends ActionDefinition<dispatchShipmentOrder.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'dispatchShipmentOrder';
-    description: 'Coordinate and dispatch an outbound shipment of finished electrical equipment units to a destination.';
-    displayName: 'Dispatch Shipment Order';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISIC-2710 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      ShipmentOrder: {
+      Isic2710ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: dispatchShipmentOrder.ParamsDefinition;
-    rid: 'ri.action.dispatch-shipment-order';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'dispatch-shipment-order';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: dispatchShipmentOrder.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'dispatchShipmentOrder';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'dispatch-shipment-order';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const dispatchShipmentOrder: dispatchShipmentOrder = {
-  apiName: 'dispatchShipmentOrder',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'dispatch-shipment-order',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };
